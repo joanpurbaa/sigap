@@ -1,0 +1,61 @@
+{
+  "expo": {
+    "name": "Sigap",
+    "slug": "sigap-app",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "sigap",
+    "userInterfaceStyle": "light",
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#F8FAF7",
+        "foregroundImage": "./assets/images/android-icon-foreground.png",
+        "backgroundImage": "./assets/images/android-icon-background.png",
+        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "id.sigap.app"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#F8FAF7",
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 96
+        }
+      ],
+      "expo-font",
+      "@maplibre/maplibre-react-native",
+      "expo-asset",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Sigap memakai kamera untuk scan QR resmi BPBD di posko.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Sigap memakai lokasi untuk menunjukkan bantuan terdekat dan arah kompas."
+        }
+      ],
+      "expo-nearby-connections"
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    },
+    "ios": {
+      "bundleIdentifier": "id.sigap.app"
+    },
+    "platforms": [
+      "android",
+      "ios"
+    ]
+  }
+}
