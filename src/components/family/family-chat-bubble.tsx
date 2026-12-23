@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { AppText } from '@/components/ui/app-text';
 import { Colors, IconSize, Layout, Radius, Spacing } from '@/constants/theme';
 import type { Msg } from '@/data/family';
-import { wita } from '@/features/points';
+import { clock } from '@/features/clock';
 
 // Delivery is always written out, never a tick alone (DS §7.28).
 const DELIVERY = {
@@ -16,7 +16,7 @@ const STATUS = {
   aman: { over: 'Saya aman', Icon: ShieldCheck, fg: Colors.success, bg: Colors.successBg },
   bantuan: { over: 'Butuh bantuan', Icon: LifeBuoy, fg: Colors.danger, bg: Colors.dangerBg },
 } as const;
-const hhmm = (at: number) => wita(new Date(at).toISOString());
+const hhmm = (at: number) => clock(new Date(at).toISOString());
 
 /** FigCraft FamilyChatBubble /Self /Other /Status/Aman /Status/Bantuan. */
 export function FamilyChatBubble({ msg, self }: { msg: Msg; self: boolean }) {

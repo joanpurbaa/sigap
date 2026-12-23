@@ -32,11 +32,3 @@ export function ago(ts: number, now = Date.now()) {
   if (m < 24 * 60) return `${Math.floor(m / 60)} jam lalu`;
   return `${Math.floor(m / 1440)} hari lalu`;
 }
-
-/** "10.38" / "17 Des, 18.00" in WITA (Palu, UTC+8), independent of device timezone. */
-const BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
-export function wita(iso: string, withDate = false) {
-  const d = new Date(new Date(iso).getTime() + 8 * 3600_000);
-  const hm = `${String(d.getUTCHours()).padStart(2, '0')}.${String(d.getUTCMinutes()).padStart(2, '0')}`;
-  return withDate ? `${d.getUTCDate()} ${BULAN[d.getUTCMonth()]}, ${hm}` : hm;
-}

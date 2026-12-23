@@ -11,7 +11,7 @@ import { FlowScreen } from '@/components/ui/nav-header';
 import { Colors, Spacing } from '@/constants/theme';
 import { closeLobby, newOtp, useFamily } from '@/data/family';
 import { devSimulateJoin } from '@/features/family-dev';
-import { wita } from '@/features/points';
+import { clock } from '@/features/clock';
 
 // K3 / K3b — lobby. "Masuk ke Grup" stays locked until a 2nd person joins (a group needs >= 2 people).
 export default function KodeGrup() {
@@ -37,7 +37,7 @@ export default function KodeGrup() {
         <AppText variant="overline" color={Colors.muted}>{`Anggota (${members.length})`}</AppText>
         {members.map((m) => (
           <MemberRow key={m.id} name={m.name} joined={m.id !== nodeId}
-            desc={m.id === nodeId ? `Kamu${m.creator ? ' · pembuat grup' : ''}` : `Baru bergabung · ${wita(new Date(m.joinedAt).toISOString())}`} />
+            desc={m.id === nodeId ? `Kamu${m.creator ? ' · pembuat grup' : ''}` : `Baru bergabung · ${clock(new Date(m.joinedAt).toISOString())}`} />
         ))}
       </View>
       {meshError ? <InfoBox Icon={BluetoothSearching} color={Colors.danger} text={meshError} />

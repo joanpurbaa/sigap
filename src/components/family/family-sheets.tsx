@@ -8,9 +8,9 @@ import { SheetModal } from '@/components/ui/sheet-modal';
 import { Colors, Spacing } from '@/constants/theme';
 import { closeLobby, type Group, type Member, useFamily } from '@/data/family';
 import { devSimulateJoin } from '@/features/family-dev';
-import { wita } from '@/features/points';
+import { clock } from '@/features/clock';
 
-const hhmm = (at: number) => wita(new Date(at).toISOString());
+const hhmm = (at: number) => clock(new Date(at).toISOString());
 
 // K6 — add member: same OTP card in a sheet. Closing it closes the lobby.
 // Local `visible`: a lobby left open by K3 must not pop this sheet over another screen.

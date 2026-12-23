@@ -11,7 +11,7 @@ import { Card, Screen } from '@/components/ui/screen';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { Colors, IconSize, Layout, Motion, Radius, Spacing } from '@/constants/theme';
 import { useAppState } from '@/data/store';
-import { wita } from '@/features/points';
+import { clock } from '@/features/clock';
 
 const CONTACTS = [
   { title: 'Basarnas · 115', desc: 'Pencarian & pertolongan', tel: '115' },
@@ -64,19 +64,19 @@ export default function DaruratScreen() {
               <View style={{ width: 32, height: 32, borderRadius: Radius.md, backgroundColor: Colors.danger, alignItems: 'center', justifyContent: 'center' }}>
                 <Megaphone size={IconSize.chip} color={Colors.onPrimary} />
               </View>
-              <AppText variant="overline" color={Colors.danger}>Arahan resmi · {today(now.at) ? 'hari ini' : wita(now.at, true).split(',')[0]} {wita(now.at)}</AppText>
+              <AppText variant="overline" color={Colors.danger}>Arahan resmi · {today(now.at) ? 'hari ini' : clock(now.at, true).split(',')[0]} {clock(now.at)}</AppText>
             </View>
             <AppText variant="title" style={{ fontSize: 17, lineHeight: 24 }}>{now.text}</AppText>
             <View style={{ flexDirection: 'row', gap: Spacing.sm, flexWrap: 'wrap' }}>
               <StatusBadge status="verified" label="Tanda tangan valid" />
-              {now.until && <StatusBadge status="netral" label={`s.d. ${wita(now.until, true)}`} />}
+              {now.until && <StatusBadge status="netral" label={`s.d. ${clock(now.until, true)}`} />}
             </View>
             {older.length > 0 && (
               <IconRowButton open={open} label={`${older.length} arahan sebelumnya`} onPress={() => setOpen(!open)} />
             )}
             {open && older.map((a, i) => (
               <Animated.View key={a.id} entering={FadeIn.delay(i * Motion.stagger)} style={{ gap: 2, paddingTop: Spacing.sm, borderTopWidth: 1, borderTopColor: Colors.border }}>
-                <AppText variant="caption" color={Colors.text2}>{wita(a.at, true)} WITA</AppText>
+                <AppText variant="caption" color={Colors.text2}>{clock(a.at, true)}</AppText>
                 <AppText variant="body2">{a.text}</AppText>
               </Animated.View>
             ))}

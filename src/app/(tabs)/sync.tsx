@@ -12,7 +12,9 @@ import { Card, Screen } from '@/components/ui/screen';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { Colors, IconSize, Motion, Radius, Spacing, type ChannelKey, type StatusKey } from '@/constants/theme';
 import { useAppState } from '@/data/store';
-import { ago, wita } from '@/features/points';
+import { clock } from '@/features/clock';
+import { HOME_KM } from '@/features/map/region';
+import { ago } from '@/features/points';
 
 /** FigCraft SyncChannelRow. */
 function ChannelRow({ kind, title, desc, status, label }: { kind: ChannelKey; title: string; desc: string; status: StatusKey; label: string }) {
@@ -64,9 +66,9 @@ export default function SyncScreen() {
           </View>
           <View style={{ flexDirection: 'row', gap: Spacing.sm, flexWrap: 'wrap' }}>
             <StatusBadge status="verified" label={latest ? 'Tanda tangan valid' : 'Menunggu paket'} />
-            <StatusBadge status="tersedia" label="Peta offline 50 km" />
+            <StatusBadge status="tersedia" label={`Peta offline ${HOME_KM} km`} />
           </View>
-          {latest && <AppText variant="mono" color={Colors.muted}>SIG:ed25519 #{latest.pkg.id} · terbit {wita(latest.pkg.issuedAt, true)} WITA</AppText>}
+          {latest && <AppText variant="mono" color={Colors.muted}>SIG:ed25519 #{latest.pkg.id} · terbit {clock(latest.pkg.issuedAt, true)}</AppText>}
         </Card>
       </Animated.View>
 
