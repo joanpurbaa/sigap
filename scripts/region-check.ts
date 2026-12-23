@@ -8,12 +8,12 @@ import { join } from 'node:path';
 
 import { FetchSource, PMTiles, type Source } from 'pmtiles';
 
-import { around, covered, extractArchive } from '../src/features/map/extract.ts';
+import { around, covered, extractArchive, REMOTE_TILES } from '../src/features/map/extract.ts';
 import { damageKm, pickQuake } from '../src/features/map/quake.ts';
 import { buildRoadGraph } from '../src/features/road-graph.ts';
 import { createRouter } from '../src/features/route.ts';
 
-const REMOTE = 'https://build.protomaps.com/20261218.pmtiles';
+const REMOTE = REMOTE_TILES;
 const fileSource = (path: string): Source => ({
   getKey: () => path,
   getBytes: async (offset, length) => {
@@ -71,7 +71,7 @@ const g = (DateTime: string, Coordinates: string, Magnitude: string) => ({ DateT
 const feed = { Infogempa: { gempa: [
   g('2026-12-19T06:03:03+00:00', '-4.92,130.44', '6.9'), // far away (Maluku)
   g('2026-12-19T05:00:00+00:00', '-7.10,107.50', '5.4'), // ~23 km from Braga: inside 25 km
-  g('2026-12-19T04:00:00+00:00', '-7.30,107.60', '6.2'), // ~43 km: inside 50 km, stronger -> wins
+  g('2026-12-19T04:00:00+00:00', '-7.30,107.60', '6.2'), // ~43 km: inside the damage radius, stronger -> wins
   g('2026-12-17T04:00:00+00:00', '-6.92,107.61', '7.5'), // older than 24 h
   g('bad', 'x', 'NaN'),
 ] } };

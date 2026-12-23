@@ -1,7 +1,7 @@
 import { useBatteryLevel } from 'expo-battery';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { BatteryLow, Bluetooth, LocateFixed } from 'lucide-react-native';
+import { BatteryLow, Clock, LocateFixed } from 'lucide-react-native';
 import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
@@ -12,11 +12,11 @@ import { Button } from '@/components/ui/button';
 import { Compass } from '@/components/ui/compass';
 import { FacilityListItem } from '@/components/ui/facility-list-item';
 import { StatusBadgeDark } from '@/components/ui/status-badge';
-import { Colors, Dark, IconSize, Layout, Motion, Spacing } from '@/constants/theme';
+import { Colors, Dark, IconSize, Layout, Motion, Spacing, StatusDark } from '@/constants/theme';
 import { useAppState } from '@/data/store';
 import { directionName, formatDistance } from '@/features/geo';
 import { locateOnce, useUserLocation } from '@/features/location';
-import { ago, capLeft, headingLine, isHelp, nearest } from '@/features/points';
+import { capLeft, headingLine, isHelp, issuedAgo, nearest } from '@/features/points';
 
 // ponytail: rough drain in survival mode (dark UI, no map, GPS on demand) ≈ 1.7%/h; replace with measured value from field tests.
 const HOURS_PER_PCT = 31 / 18;
@@ -32,6 +32,9 @@ export default function Hemat() {
   const pct = battery >= 0 ? Math.round(battery * 100) : undefined;
 
   const [first, ...rest] = nearest(points, fix, isHelp).slice(0, 4);
+  const cap = first && capLeft(first);
+  const badge = first && (first.status === 'penuh' ? StatusDark.penuh.label
+    : cap !== undefined ? `${first.statusLabel ?? StatusDark[first.status].label} · ${cap} tempat` : first.statusLabel);
   const locate = async () => {
     setLocating(true);
     setFix(await locateOnce().finally(() => setLocating(false)));
@@ -52,6 +55,7 @@ export default function Hemat() {
           </AppText>
         </View>
 
+        {!first && <AppText variant="body2" color={Dark.text2}>Belum ada titik resmi BPBD. Scan QR di posko terdekat.</AppText>}
         {first && (
           <Animated.View entering={FadeIn.duration(Motion.slow)} style={{ gap: Spacing.lg, padding: Spacing.xl, borderRadius: 20, backgroundColor: Dark.surface }}>
             <View style={{ flexDirection: 'row', gap: Spacing.lg }}>
@@ -64,23 +68,25 @@ export default function Hemat() {
               {!Number.isNaN(first.bearing) && <Compass size="small" bearing={first.bearing} />}
             </View>
             <View style={{ flexDirection: 'row' }}>
-              <StatusBadgeDark status={first.status} label={capLeft(first) !== undefined ? `${first.statusLabel ?? 'Tersedia'} · ${capLeft(first)} tempat` : first.statusLabel} />
+              <StatusBadgeDark status={first.status} label={badge} />
             </View>
           </Animated.View>
         )}
 
-        <View style={{ gap: Spacing.sm }}>
-          <AppText variant="overline" color={Dark.text2}>Terdekat lainnya</AppText>
-          {rest.map((p, i) => (
-            <Animated.View key={p.id} entering={FadeInDown.delay(Motion.base + i * Motion.stagger)}>
-              <FacilityListItem dark point={p} meta={`${formatDistance(p.dist)} · arah ${directionName(p.bearing)}`} />
-            </Animated.View>
-          ))}
-        </View>
+        {first && (
+          <View style={{ gap: Spacing.sm }}>
+            <AppText variant="overline" color={Dark.text2}>Terdekat lainnya</AppText>
+            {rest.map((p, i) => (
+              <Animated.View key={p.id} entering={FadeInDown.delay(Motion.base + i * Motion.stagger)}>
+                <FacilityListItem dark point={p} meta={`${formatDistance(p.dist)} · arah ${directionName(p.bearing)}`} />
+              </Animated.View>
+            ))}
+          </View>
+        )}
 
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.sm }}>
-          <Bluetooth size={IconSize.inline} color={Dark.text2} />
-          <AppText variant="caption" color={Dark.text2}>Cek HP sekitar tiap 5 mnt · data {latest ? ago(latest.receivedAt) : '-'}</AppText>
+          <Clock size={IconSize.inline} color={Dark.text2} />
+          <AppText variant="caption" color={Dark.text2}>Data resmi terbit {latest ? issuedAgo(latest.pkg) : '-'}</AppText>
         </View>
       </ScrollView>
 

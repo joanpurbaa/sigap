@@ -1,14 +1,26 @@
 // Device location + compass. Screens never call expo-location directly.
 import * as Location from 'expo-location';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 
 import type { LngLat } from '@/data/types';
+import { clampToService } from '@/features/service-area';
 
-// Demo city (Bandung): camera start before the first GPS fix, and home when location permission is denied.
-export const COVERAGE_CENTER: LngLat = [107.61, -6.92];
+export { COVERAGE_CENTER, inServiceArea, SERVICE_BBOX } from '@/features/service-area';
 const pick = (c: Location.LocationObjectCoords): LngLat => [c.longitude, c.latitude];
 
-let last: LngLat | null = null; // shared, so only the first screen waits for a fix
+let last: LngLat | null = null; // shared, so only the first screen waits for a fix (already clamped to Bandung)
+let outside = false;
+const listeners = new Set<() => void>();
+/** Store a raw fix clamped to the service area; returns what the UI should show. */
+const keep = (raw: LngLat) => {
+  const r = clampToService(raw);
+  last = r.at;
+  if (outside !== r.outside) { outside = r.outside; listeners.forEach((l) => l()); }
+  return r.at;
+};
+const subscribe = (l: () => void) => (listeners.add(l), () => listeners.delete(l));
+/** True when the last fix came from outside Bandung and was replaced by the city centre. */
+export const useOutsideArea = () => useSyncExternalStore(subscribe, () => outside);
 
 /** Live phone position, GPS every 5 s (frame 01b copy). Null until the first fix or when permission is denied.
  * `live=false` = no watcher (survival mode). */
@@ -18,7 +30,7 @@ export function useUserLocation(live = true) {
     if (!live) return;
     let sub: Location.LocationSubscription | undefined;
     let dead = false;
-    const set = (p: LngLat) => { last = p; if (!dead) setPos(p); };
+    const set = (p: LngLat) => { const at = keep(p); if (!dead) setPos(at); };
     (async () => {
       const { granted } = await Location.requestForegroundPermissionsAsync();
       if (!granted || dead) return;
@@ -38,10 +50,12 @@ export function useUserLocation(live = true) {
   return pos;
 }
 
-/** One-shot fix for survival mode: GPS on, one reading, off (frame 09). */
+/** One-shot fix for survival mode: GPS on, one reading, off (frame 09). Never hangs: 10 s cap, then the cached fix, then `last`. */
 export async function locateOnce(): Promise<LngLat | null> {
   const { granted } = await Location.requestForegroundPermissionsAsync();
   if (!granted) return last;
-  const l = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
-  return (last = pick(l.coords));
+  const cap = new Promise<null>((res) => setTimeout(() => res(null), 10_000));
+  const l = await Promise.race([Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }), cap]).catch(() => null);
+  const fix = l ?? (await Location.getLastKnownPositionAsync().catch(() => null));
+  return fix ? keep(pick(fix.coords)) : last;
 }

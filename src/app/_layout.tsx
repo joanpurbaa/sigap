@@ -7,11 +7,13 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { Colors, Dark } from '@/constants/theme';
 import { getFamily, loadFamily } from '@/data/family';
+import { loadOfficer } from '@/data/officer';
 import { loadState, useAppState } from '@/data/store';
 import { ensureFamilyMesh } from '@/features/family-mesh';
 
 SplashScreen.preventAutoHideAsync();
 loadState(); // sync read + re-verify of stored packages, before the first frame
+loadOfficer(); // role: officer certificate in SecureStore, else warga
 loadFamily(); // W-10 group: separate file, never touches the BPBD state above
 
 export default function RootLayout() {
@@ -39,6 +41,9 @@ export default function RootLayout() {
           <Stack.Screen name="posko/[id]" options={{ animation: 'slide_from_right' }} />
           <Stack.Screen name="navigasi/[id]" options={{ animation: 'slide_from_bottom' }} />
           <Stack.Screen name="scan" options={{ presentation: 'fullScreenModal', animation: 'fade', contentStyle: { backgroundColor: Dark.canvas } }} />
+          <Stack.Screen name="petugas" options={{ animation: 'slide_from_right' }} />
+          <Stack.Screen name="aktivasi/index" options={{ animation: 'slide_from_right' }} />
+          <Stack.Screen name="aktivasi/scan" options={{ presentation: 'fullScreenModal', animation: 'fade', contentStyle: { backgroundColor: Dark.canvas } }} />
           <Stack.Screen name="keluarga/buat" options={{ animation: 'slide_from_right' }} />
           <Stack.Screen name="keluarga/kode" options={{ animation: 'slide_from_right' }} />
           <Stack.Screen name="keluarga/gabung" options={{ animation: 'slide_from_right' }} />

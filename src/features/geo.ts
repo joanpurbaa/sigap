@@ -43,9 +43,9 @@ export function circlePolygon([lng, lat]: LngLat, radiusM: number, steps = 48): 
 
 if (__DEV__) {
   // ponytail: inline self-check instead of a test runner; move to a test file once one exists.
-  const palu: LngLat = [119.8708, -0.8975];
-  const ne: LngLat = [119.8737, -0.8946]; // ~450 m north-east
-  console.assert(Math.abs(distanceM(palu, ne) - 450) < 15, 'distanceM');
-  console.assert(directionName(bearingDeg(palu, ne)) === 'timur laut', 'bearing');
+  const braga: LngLat = [107.6098, -6.9147];
+  const ne: LngLat = [107.6127, -6.9118]; // ~450 m north-east
+  console.assert(Math.abs(distanceM(braga, ne) - 450) < 15, 'distanceM');
+  console.assert(directionName(bearingDeg(braga, ne)) === 'timur laut', 'bearing');
   console.assert(formatDistance(1234) === '1,2 km' && formatDistance(447) === '450 m', 'formatDistance');
 }

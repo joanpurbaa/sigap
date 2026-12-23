@@ -30,7 +30,7 @@ export default function PoskoDetail() {
     { Icon: Clock, label: 'Jam operasional', value: p.hours },
     { Icon: ListChecks, label: hz ? 'Radius bahaya' : 'Layanan', value: hz ? `${p.radius} m` : p.services },
     { Icon: MessageSquareText, label: 'Catatan petugas', value: p.note },
-    { Icon: KeyRound, label: 'Tanda tangan digital', value: `${latest?.pkg.issuer ?? 'BPBD'} · paket #${latest?.pkg.id ?? '-'}` },
+    { Icon: KeyRound, label: 'Tanda tangan digital', value: p.by ? `${p.by} · kunci petugas disahkan BPBD` : `${latest?.pkg.issuer ?? 'BPBD'} · paket #${latest?.pkg.id ?? '-'}` },
   ].filter((r): r is typeof r & { value: string } => !!r.value);
 
   return (

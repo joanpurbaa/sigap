@@ -1,6 +1,7 @@
-import { ChevronDown, ChevronRight, Megaphone, Phone, Share2, type LucideIcon } from 'lucide-react-native';
-import { useState } from 'react';
-import { Linking, Share, View } from 'react-native';
+import { router } from 'expo-router';
+import { ChevronDown, ChevronRight, Megaphone, Phone, type LucideIcon } from 'lucide-react-native';
+import { useEffect, useState } from 'react';
+import { Linking, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown, LinearTransition } from 'react-native-reanimated';
 
 import { AppText } from '@/components/ui/app-text';
@@ -10,6 +11,7 @@ import { PressableScale } from '@/components/ui/pressable-scale';
 import { Card, Screen } from '@/components/ui/screen';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { Colors, IconSize, Layout, Motion, Radius, Spacing } from '@/constants/theme';
+import { type Role, useOfficer } from '@/data/officer';
 import { useAppState } from '@/data/store';
 import { clock } from '@/features/clock';
 
@@ -17,10 +19,12 @@ const CONTACTS = [
   { title: 'Basarnas · 115', desc: 'Pencarian & pertolongan', tel: '115' },
   { title: 'Ambulans · 119', desc: 'Gawat darurat medis', tel: '119' },
 ];
+// Only door to officer mode. Last in the scroll, quiet: residents never have to choose a role.
+const OFFICER: Record<Role, string> = { warga: 'Saya petugas BPBD', dicabut: 'Saya petugas BPBD', habis: 'Perpanjang kunci petugas', petugas: 'Buka mode petugas' };
 const call = (tel: string) => Linking.openURL(`tel:${tel}`);
 const today = (iso: string) => new Date(iso).toDateString() === new Date().toDateString();
 
-/** FigCraft ActionRow (+ /Share). Full-width tappable row: text left, action icon box right (thumb reach). */
+/** FigCraft ActionRow. Full-width tappable row: text left, action icon box right (thumb reach). */
 function ActionRow({ Icon, title, desc, rowLabel, onPress }: {
   Icon: LucideIcon;
   title: string;
@@ -47,15 +51,28 @@ function ActionRow({ Icon, title, desc, rowLabel, onPress }: {
 // 10 — Darurat (warga). Thumb-zone layout: header + info scroll at top, every action sits low (full-width rows),
 // and the one action that matters most (Panggil 112) is docked at the bottom above the tab bar.
 export default function DaruratScreen() {
-  const { announcements, latest } = useAppState();
-  const [now, ...older] = announcements;
+  const { announcements } = useAppState();
+  const { role } = useOfficer();
+  const [tick, setTick] = useState(Date.now);
   const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const t = setInterval(() => setTick(Date.now()), 30_000); // notice expiry while the app stays open
+    return () => clearInterval(t);
+  }, []);
+  const [now, ...older] = announcements.filter((a) => !a.until || Date.parse(a.until) > tick);
 
   return (
     <Screen gap={Spacing.xl} footer={
       <Button label="Panggil 112" Icon={Phone} variant="danger" onPress={() => call('112')} />
     }>
       <PageHeader title="Darurat" subtitle="Arahan resmi BPBD & kontak penting" />
+
+      {!now && (
+        <Card gap={Spacing.xs}>
+          <AppText variant="title">Belum ada arahan aktif</AppText>
+          <AppText variant="caption" color={Colors.text2}>Arahan resmi BPBD muncul di sini setelah kamu menerima paket terbaru.</AppText>
+        </Card>
+      )}
 
       {now && (
         <Animated.View entering={FadeInDown.duration(Motion.slow)} layout={LinearTransition}>
@@ -91,12 +108,7 @@ export default function DaruratScreen() {
         ))}
       </View>
 
-      <View style={{ gap: Spacing.md }}>
-        <AppText variant="overline" color={Colors.muted}>Bagikan Sigap</AppText>
-        {/* ponytail: shares the signed data package via the OS sheet (Nearby Share / Bluetooth); APK sideload share needs a native module. */}
-        <ActionRow Icon={Share2} title="Tetangga belum punya Sigap?" desc="Kirim aplikasi 14 MB lewat Wi-Fi Direct, tanpa internet"
-          rowLabel="Bagikan Sigap" onPress={() => latest && Share.share({ message: latest.raw })} />
-      </View>
+      <Button label={OFFICER[role]} variant="text" onPress={() => router.push(role === 'petugas' ? '/petugas' : '/aktivasi')} />
     </Screen>
   );
 }

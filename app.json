@@ -44,7 +44,8 @@
           "locationWhenInUsePermission": "Sigap memakai lokasi untuk menunjukkan bantuan terdekat dan arah kompas."
         }
       ],
-      "expo-nearby-connections"
+      "expo-nearby-connections",
+      "expo-secure-store"
     ],
     "experiments": {
       "typedRoutes": true,

@@ -1,11 +1,12 @@
 import { router } from 'expo-router';
-import { ArrowUpDown, BluetoothSearching, Tent } from 'lucide-react-native';
+import { ArrowUpDown, QrCode, Tent } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { FlatList, ScrollView, View } from 'react-native';
 import Animated, { FadeInDown, LinearTransition, ZoomIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/ui/app-text';
+import { Button } from '@/components/ui/button';
 import { CategoryChip } from '@/components/ui/category-chip';
 import { FacilityListItem } from '@/components/ui/facility-list-item';
 import { PageHeader } from '@/components/ui/page-header';
@@ -14,7 +15,7 @@ import { SearchField } from '@/components/ui/search-field';
 import { Colors, IconSize, Layout, Motion, Radius, Spacing, type CategoryKey } from '@/constants/theme';
 import { useAppState } from '@/data/store';
 import { useUserLocation } from '@/features/location';
-import { ago, nearest } from '@/features/points';
+import { issuedAgo, nearest } from '@/features/points';
 
 const CHIPS: (CategoryKey | 'semua')[] = ['semua', 'bahaya', 'pengungsian', 'medis', 'air', 'toilet', 'cas'];
 const SORTS = { jarak: 'Jarak', nama: 'Nama' } as const;
@@ -45,13 +46,10 @@ export default function PoskoList() {
           <Animated.View entering={FadeInDown.delay(Motion.fast)} style={{ gap: Spacing.sm, alignItems: 'center', maxWidth: 300 }}>
             <AppText variant="h2" style={{ textAlign: 'center' }}>Belum ada data posko</AppText>
             <AppText variant="body2" color={Colors.text2} style={{ textAlign: 'center' }}>
-              Scan QR di posko terdekat, atau tunggu data resmi yang diteruskan HP lain.
+              Scan QR di posko terdekat untuk mengambil data resmi BPBD.
             </AppText>
           </Animated.View>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-            <BluetoothSearching size={IconSize.inline} color={Colors.text2} />
-            <AppText variant="caption" color={Colors.text2}>Mencari HP sekitar…</AppText>
-          </View>
+          <Button label="Scan QR Posko" Icon={QrCode} onPress={() => router.push('/scan')} />
         </View>
       </View>
     );
@@ -59,7 +57,7 @@ export default function PoskoList() {
 
   const header = (
     <View style={{ gap: Spacing.lg, paddingBottom: Spacing.md }}>
-      <PageHeader title="Posko terdekat" subtitle={`${points.length} titik resmi BPBD · diperbarui ${latest ? ago(latest.receivedAt) : '-'}`} />
+      <PageHeader title="Posko terdekat" subtitle={latest ? `${points.length} titik resmi BPBD · terbit ${issuedAgo(latest.pkg)}` : 'Belum ada data resmi'} />
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.sm }}>
         <View style={{ flex: 1 }}><SearchField value={q} onChangeText={setQ} /></View>
         <PressableScale accessibilityRole="button" accessibilityLabel={`Urutkan: ${SORTS[sort]}`} onPress={() => setSort(sort === 'jarak' ? 'nama' : 'jarak')}

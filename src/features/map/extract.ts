@@ -10,6 +10,10 @@ export type Area = { bbox: BBox; maxZoom: number };
 /** Random-access writer for the output file. */
 export type Sink = { write(offset: number, bytes: Uint8Array): Promise<void> };
 
+// Our own archive on Cloudflare R2: Kota + Kabupaten Bandung, z0-15 (same box as SERVICE_BBOX).
+// ponytail: r2.dev is rate-limited, development only. Launch needs a custom domain on the bucket.
+export const REMOTE_TILES = 'https://pub-75bacbc5b0ca4dc4940096b3f5e20712.r2.dev/bandung.pmtiles';
+
 const HEADER = 127;
 const DATA_START = 16384; // root directory must sit inside the first 16 KiB; tile data starts right after
 const GAP = 128 * 1024; // merge remote tiles closer than this into one request: latency (~0.7 s/request), not bandwidth, is the cost

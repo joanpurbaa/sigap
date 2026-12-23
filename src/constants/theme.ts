@@ -116,6 +116,8 @@ export const Layout = {
   tabBar: 64, // + bottom inset from useSafeAreaInsets
   mapSheet: 300, // 01 bottom sheet: first-frame estimate only; the sheet hugs its content (tucks 24 under the tab bar)
   detailHero: 236, // 07 map preview minimum; it grows to fill what the content-hugging sheet leaves
+  qr: 248, // QRPoster code
+  textarea: 96, // FormField/Multiline
   scanWindow: 248, // 04 scan hole; brackets sit 8 outside
   otpDigit: { w: 40, h: 56 }, // OtpCodeCard box (K3/K6)
   otpInput: 48, // OtpInput box (K4)

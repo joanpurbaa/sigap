@@ -21,6 +21,7 @@ export type Point = {
   phone?: string;
   radius?: number; // bahaya only, metres
   change?: 'baru' | 'diubah'; // set on delta packages
+  by?: string; // set locally by applyUpdate: officer whose certified key signed the latest change
 };
 
 export type Announcement = {
@@ -41,6 +42,7 @@ export type Package = {
   issuedAt: string;
   points: Point[];
   announcements: Announcement[];
+  revoked?: string[]; // officer public keys (base64url) BPBD no longer trusts
 };
 
 /** A package that passed Ed25519 verification. Only this type may reach the UI. */

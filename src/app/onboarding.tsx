@@ -13,7 +13,7 @@ import { Colors, IconSize, Layout, Motion, Radius, Spacing } from '@/constants/t
 import { BUNDLED_PACKAGE } from '@/data/bundled-package';
 import { finishOnboarding } from '@/data/store';
 import type { LngLat } from '@/data/types';
-import { COVERAGE_CENTER, locateOnce } from '@/features/location';
+import { COVERAGE_CENTER, locateOnce, useOutsideArea } from '@/features/location';
 import { prepareBasemap } from '@/features/map/basemap';
 import { ensureArea, HOME_KM, homeArea, useRegion } from '@/features/map/region';
 import { verifyPackage } from '@/features/verify';
@@ -32,11 +32,12 @@ export default function Onboarding() {
   const [attempt, setAttempt] = useState(0);
   const [home, setHome] = useState<{ at: LngLat; gps: boolean }>();
   const { progress } = useRegion();
+  const outside = useOutsideArea();
   const mark = (i: number, label?: string) => setSteps((s) => s.map((x, j) => (j === i ? { label: label ?? x.label, done: true } : x)));
 
   useEffect(() => {
     (async () => {
-      // ponytail: no GPS permission = demo city; a manual pin picker replaces this when warga outside Bandung test it
+      // ponytail: outside Bandung / no GPS permission = city centre; a manual pin picker replaces this if warga need another spot
       const at = await locateOnce().catch(() => null);
       setHome({ at: at ?? COVERAGE_CENTER, gps: !!at });
       await prepareBasemap();
@@ -66,7 +67,7 @@ export default function Onboarding() {
 
         <Animated.View entering={FadeInDown.delay(Motion.stagger * 2).duration(Motion.slow)} style={{ gap: Spacing.sm }}>
           <AppText variant="overline" color={Colors.muted}>Langkah 3 dari 3</AppText>
-          <AppText variant="display" accessibilityRole="header">Peta kamu siap dipakai tanpa sinyal</AppText>
+          <AppText variant="display" accessibilityRole="header">{failed ? (steps[2].done ? 'Titik bantuan siap, peta menyusul' : 'Data belum siap') : 'Peta kamu siap dipakai tanpa sinyal'}</AppText>
           <AppText color={Colors.text2}>Saat sinyal putus, titik bantuan resmi BPBD tetap bisa dibuka dari HP ini.</AppText>
         </Animated.View>
 
@@ -75,8 +76,8 @@ export default function Onboarding() {
           <View style={{ height: Layout.input, flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, paddingHorizontal: 14, borderRadius: Radius.md,
             backgroundColor: Colors.surface, borderWidth: 1, borderColor: Colors.border }}>
             <MapPin size={IconSize.button} color={Colors.muted} />
-            <AppText style={{ flex: 1 }} numberOfLines={1} variant={home?.gps ? 'mono' : 'body'}>
-              {!home ? 'Mencari GPS…' : home.gps ? `${home.at[1].toFixed(4)}, ${home.at[0].toFixed(4)}` : 'Izin lokasi ditolak · pakai Kota Bandung'}
+            <AppText style={{ flex: 1 }} numberOfLines={1} variant={home?.gps && !outside ? 'mono' : 'body'}>
+              {!home ? 'Mencari GPS…' : home.gps && !outside ? `${home.at[1].toFixed(4)}, ${home.at[0].toFixed(4)}` : 'Kota Bandung · pusat kota'}
             </AppText>
           </View>
         </Animated.View>
@@ -91,7 +92,8 @@ export default function Onboarding() {
               <View style={{ flex: 1, gap: 2 }}>
                 <AppText variant="title">{failed ? 'Gagal menyiapkan data' : ready ? 'Siap offline' : 'Menyiapkan…'}</AppText>
                 <AppText variant="caption" color={Colors.text2} numberOfLines={1}>
-                  {failed && !steps[0].done ? 'Butuh sinyal sekali untuk unduh peta' : `Sekitar rumah · radius ${HOME_KM} km${progress ? ` · ${(progress.total / 1e6).toFixed(0)} MB` : ''}`}
+                  {failed ? (steps[2].done ? 'Peta diunduh nanti saat ada sinyal' : 'Butuh sinyal sekali untuk unduh peta')
+                    : `Sekitar rumah · radius ${HOME_KM} km${progress ? ` · ${(progress.total / 1e6).toFixed(0)} MB` : ''}`}
                 </AppText>
               </View>
             </View>
@@ -113,9 +115,16 @@ export default function Onboarding() {
           </Card>
         </Animated.View>
       </ScrollView>
-      <View style={{ paddingHorizontal: Layout.screenMargin, paddingTop: Spacing.md, paddingBottom: bottom + Spacing.lg }}>
+      <View style={{ gap: Spacing.xs, paddingHorizontal: Layout.screenMargin, paddingTop: Spacing.md, paddingBottom: bottom + Spacing.lg }}>
         {failed
-          ? <Button label="Coba Lagi" Icon={RotateCw} onPress={() => { setFailed(false); setAttempt((n) => n + 1); }} />
+          ? (
+            <>
+              <Button label="Coba Lagi" Icon={RotateCw} onPress={() => { setFailed(false); setAttempt((n) => n + 1); }} />
+              {steps[1].done && steps[2].done && (
+                <Button label="Lanjut tanpa peta dulu" variant="text" onPress={() => { finishOnboarding(); router.replace('/'); }} />
+              )}
+            </>
+          )
           : <Button label="Mulai Pakai Sigap" Icon={CloudOff} disabled={!ready} onPress={() => { finishOnboarding(); router.replace('/'); }} />}
       </View>
     </View>

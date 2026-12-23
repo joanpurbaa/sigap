@@ -9,8 +9,8 @@ import { joinProof, seal } from '@/features/family-crypto';
 
 const NAMES = ['Ibu', 'Ayah', 'Dimas'];
 const SAMPLES = [
-  { kind: 'aman', text: 'Di Posko Lapangan Vatulemo' },
-  { kind: 'text', text: 'Ibu di Masjid Raya, aman. Jangan lewat Jembatan Palu IV ya.' },
+  { kind: 'aman', text: 'Di Posko Taman Tegallega' },
+  { kind: 'text', text: 'Ibu di Masjid Raya, aman. Jangan lewat Jalan Braga ya.' },
 ] as const;
 
 export function devSimulateJoin() {

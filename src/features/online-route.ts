@@ -1,4 +1,4 @@
-// Street route where the offline graph (Palu only) does not reach, e.g. Bandung: OSRM foot profile online.
+// Street route where the offline graph does not reach, e.g. Bandung: OSRM foot profile online.
 // ponytail: public FOSSGIS OSRM (routing.openstreetmap.de), fair-use/demo only. Release: own OSRM/Valhalla or
 // per-area graph download at onboarding. No signal = null, and the screen falls back to the dotted bee-line.
 import { useEffect, useRef, useState } from 'react';

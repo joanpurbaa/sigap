@@ -18,8 +18,8 @@ import { SheetHandle } from '@/components/ui/sheet-handle';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { SyncStatusPill } from '@/components/ui/sync-status-pill';
 import { Category, Colors, IconSize, Layout, Radius, Shadow, Spacing, type CategoryKey } from '@/constants/theme';
-import { ensureDevPointsNear, useAppState } from '@/data/store';
-import { COVERAGE_CENTER, useUserLocation } from '@/features/location';
+import { useAppState } from '@/data/store';
+import { COVERAGE_CENTER, useOutsideArea, useUserLocation } from '@/features/location';
 import { useRegion } from '@/features/map/region';
 import { isHelp, nearest } from '@/features/points';
 
@@ -29,12 +29,12 @@ const CHIPS: (CategoryKey | 'semua')[] = ['semua', 'bahaya', 'pengungsian', 'med
 export default function MapScreen() {
   const { top } = useSafeAreaInsets();
   const { points } = useAppState();
-  const { job, progress, error } = useRegion();
+  const { job, progress, error, gen } = useRegion();
   const user = useUserLocation();
+  const outside = useOutsideArea();
   const cam = useRef<CameraRef>(null);
   const framed = useRef(false);
   useEffect(() => { // first GPS fix after the map opened: fly there once, later fixes leave the camera alone
-    if (user) ensureDevPointsNear(user);
     if (!user || framed.current) return;
     const fly = () => {
       if (!cam.current) return void (t = setTimeout(fly, 200)); // camera ref attaches after the native map mounts
@@ -76,10 +76,14 @@ export default function MapScreen() {
           </ScrollView>
         </Animated.View>
 
-        {job && (
+        {job || (!gen && error) ? (
           <Animated.View entering={FadeIn} style={{ marginHorizontal: Layout.screenMargin }} accessibilityLiveRegion="polite">
             <SyncStatusPill label={error ? 'Unduhan peta tertunda · lanjut saat ada sinyal'
               : `Mengunduh peta offline · ${progress ? Math.round((progress.bytes / Math.max(1, progress.total)) * 100) : 0}%`} />
+          </Animated.View>
+        ) : outside && (
+          <Animated.View entering={FadeIn} style={{ marginHorizontal: Layout.screenMargin }} accessibilityLiveRegion="polite">
+            <SyncStatusPill label="Kamu di luar Bandung · posisi memakai pusat kota" />
           </Animated.View>
         )}
       </View>
@@ -118,8 +122,10 @@ export default function MapScreen() {
           </Animated.View>
         ) : (
           <Animated.View entering={FadeIn} style={{ padding: Spacing.xl, gap: Spacing.xs }}>
-            <AppText variant="title">Belum ada titik di kategori ini</AppText>
-            <AppText variant="caption" color={Colors.text2}>Pilih kategori lain atau Semua.</AppText>
+            <AppText variant="title">{points.length ? 'Belum ada titik di kategori ini' : 'Belum ada titik resmi'}</AppText>
+            <AppText variant="caption" color={Colors.text2}>
+              {points.length ? 'Pilih kategori lain atau Semua.' : 'Scan QR di posko terdekat untuk mengambil data BPBD.'}
+            </AppText>
           </Animated.View>
         )}
       </View>

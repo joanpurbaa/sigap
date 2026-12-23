@@ -26,7 +26,7 @@ export function ComposerDock({ onStatus, onSend }: { onStatus: (k: 'aman' | 'ban
     setText('');
   };
   const status = (k: 'aman' | 'bantuan') => {
-    onStatus(k, text); // typed text rides along as the place, e.g. "Di Posko Vatulemo"
+    onStatus(k, text); // typed text rides along as the place, e.g. "Di Posko Taman Tegallega"
     setText('');
   };
   return (

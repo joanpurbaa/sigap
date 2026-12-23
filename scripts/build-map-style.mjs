@@ -1,7 +1,7 @@
 // Generates assets/map/style.json (Protomaps basemap, DS-tinted) + downloads offline glyphs.
 // Run once after changing the look: node scripts/build-map-style.mjs
 // Tiles: app = region archive cut on the phone (src/features/map/region.ts); web admin = sigap-web/public/tiles.pmtiles
-// (Bandung + Kota Palu, scripts/build-web-tiles.ts).
+// (Bandung, scripts/build-web-tiles.ts).
 // 100% offline: no online tile source; outside the bbox the map is blank.
 import { layers, namedFlavor } from '@protomaps/basemaps';
 import { mkdir, writeFile } from 'node:fs/promises';

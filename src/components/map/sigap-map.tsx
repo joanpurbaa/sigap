@@ -4,14 +4,16 @@ import { type Ref, useMemo } from 'react';
 import { ActivityIndicator, type StyleProp, View, type ViewStyle } from 'react-native';
 
 import { MapPin } from '@/components/map/map-pin';
+import { AppText } from '@/components/ui/app-text';
 import { UserDot } from '@/components/map/user-dot';
-import { alpha, Colors, Motion } from '@/constants/theme';
+import { alpha, Colors, Motion, Spacing } from '@/constants/theme';
 import type { LngLat, Point } from '@/data/types';
 import { circlePolygon } from '@/features/geo';
 import { useBasemapStyle } from '@/features/map/basemap';
+import { useRegion } from '@/features/map/region';
 
 /** Offline map of verified points. Pins = native Markers; hazard radius = GeoJSON fill (scales with zoom). */
-export function SigapMap({ points, user, route, routeStraight, selectedId, onSelect, center, bounds, zoom = 14.5, interactive = true, cameraRef, padding, style }: {
+export function SigapMap({ points, user, route, routeStraight, selectedId, onSelect, center, bounds, zoom = 14.5, interactive = true, cameraRef, onCenter, padding, style }: {
   points: Point[];
   user?: LngLat | null;
   route?: LngLat[]; // walking path, drawn under the pins like a nav app
@@ -23,10 +25,12 @@ export function SigapMap({ points, user, route, routeStraight, selectedId, onSel
   zoom?: number;
   interactive?: boolean;
   cameraRef?: Ref<CameraRef>;
+  onCenter?: (at: LngLat) => void; // map centre after the user drags it (11 Tambah Titik)
   padding?: { top?: number; bottom?: number };
   style?: StyleProp<ViewStyle>;
 }) {
   const mapStyle = useBasemapStyle(); // undefined until the first offline region is on disk
+  const { error } = useRegion();
 
   const zones = useMemo<FeatureCollection>(() => ({
     type: 'FeatureCollection',
@@ -34,12 +38,19 @@ export function SigapMap({ points, user, route, routeStraight, selectedId, onSel
   }), [points]);
 
   if (!mapStyle) {
-    return <View style={[{ flex: 1, backgroundColor: Colors.subtle, alignItems: 'center', justifyContent: 'center' }, style]}><ActivityIndicator color={Colors.primary} /></View>;
+    return (
+      <View style={[{ flex: 1, backgroundColor: Colors.subtle, alignItems: 'center', justifyContent: 'center' }, style]}>
+        {error
+          ? <AppText variant="caption" color={Colors.text2} style={{ textAlign: 'center', paddingHorizontal: Spacing.xl }}>Peta belum terunduh. Titik bantuan tetap bisa dibuka di tab Posko.</AppText>
+          : <ActivityIndicator color={Colors.primary} />}
+      </View>
+    );
   }
   return (
     <Map style={[{ flex: 1 }, style]} mapStyle={mapStyle} logo={false} attribution={false} compass={false}
       dragPan={interactive} touchZoom={interactive} doubleTapZoom={interactive} touchRotate={false} touchPitch={false}
       contentInset={padding && { top: padding.top ?? 0, bottom: padding.bottom ?? 0, left: 0, right: 0 }}
+      onRegionDidChange={onCenter && ((e) => { if (e.nativeEvent.userInteraction) onCenter(e.nativeEvent.center as LngLat); })}
       onPress={() => onSelect?.(undefined)}>
       <Camera ref={cameraRef} initialViewState={bounds ? { bounds, padding: { top: 24, bottom: 24, left: 40, right: 40 } } : { center, zoom }} minZoom={9} maxZoom={17} />
       <GeoJSONSource id="zones" data={zones}>

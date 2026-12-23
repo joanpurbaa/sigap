@@ -8,8 +8,8 @@ const key = randomBytes(32).toString('hex');
 const other = randomBytes(32).toString('hex');
 const now = Date.now();
 
-const e = seal(key, 'Ibu di Masjid Raya, aman. Jangan lewat Jembatan Palu IV ya.', randomBytes(24), 'm1', now);
-assert.equal(open(key, e), 'Ibu di Masjid Raya, aman. Jangan lewat Jembatan Palu IV ya.');
+const e = seal(key, 'Ibu di Masjid Raya, aman. Jangan lewat Jalan Braga ya.', randomBytes(24), 'm1', now);
+assert.equal(open(key, e), 'Ibu di Masjid Raya, aman. Jangan lewat Jalan Braga ya.');
 assert.equal(open(other, e), null, 'relay without groupKey cannot read');
 assert.equal(open(key, { ...e, ciphertext: e.ciphertext.replace(/^./, (c) => (c === 'A' ? 'B' : 'A')) }), null, 'tamper detected');
 assert.equal(e.groupHash, groupHash(key));

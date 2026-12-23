@@ -10,11 +10,9 @@ import { AppState } from 'react-native';
 import type { LngLat } from '@/data/types';
 import { COVERAGE_CENTER, locateOnce } from '@/features/location';
 
-import { type Area, around, covered, extractArchive } from './extract';
+import { type Area, around, covered, extractArchive, REMOTE_TILES } from './extract';
 import { damageKm, pickQuake, type Quake } from './quake';
 
-// ponytail: Protomaps daily planet build (kept ~1 week). Production = BPBD copy on a CDN with HTTP range support.
-const REMOTE_TILES = 'https://build.protomaps.com/20261218.pmtiles';
 const QUAKE_FEED = 'https://data.bmkg.go.id/DataMKG/TEWS/gempaterkini.json'; // BMKG: 15 latest M5+
 const POLL_MS = 60_000;
 export const HOME_KM = 15;
@@ -70,7 +68,7 @@ export function ensureArea(area: Area) {
 
 async function grow(areas: Area[]) {
   const remote = new FetchSource(REMOTE_TILES);
-  const etag = (await new PMTiles(remote).getHeader()).etag;
+  const etag = (await new PMTiles(remote).getHeader().catch((e) => { emit({ error: true }); throw e; })).etag;
   const gen = region.gen + 1;
   const prev = region.job;
   const resume = prev && prev.gen === gen && prev.etag === etag && JSON.stringify(prev.areas) === JSON.stringify(areas);
@@ -121,8 +119,8 @@ export async function regionTile(z: number, x: number, y: number) {
 }
 
 /**
- * Mounted once behind onboarding: resumes an interrupted job, makes sure the home area exists, and while the app is
- * open polls BMKG; a strong quake whose damage zone reaches home grows the region (z14 zone, then z15 around home).
+ * Mounted on the tabs: keeps retrying the home area / interrupted download until it lands, then polls BMKG while the
+ * app is open; a strong quake whose damage zone reaches home grows the region (z14 zone, then z15 around home).
  * Uses home, not live GPS: no extra watcher (survival mode keeps GPS off), and people shelter near home.
  * ponytail: foreground polling only. Closed app = no trigger; add a server polling BMKG + FCM push when a backend exists.
  */
@@ -132,16 +130,16 @@ export function useRegionKeeper() {
   const at = home && ([(home.bbox[0] + home.bbox[2]) / 2, (home.bbox[1] + home.bbox[3]) / 2] as LngLat);
   const key = at?.join();
   useEffect(() => {
-    if (!at) { // onboarded before regions existed (or state lost): home = where the phone is now
-      locateOnce().then((p) => ensureArea(homeArea(p ?? COVERAGE_CENTER))).catch(() => {});
-      return;
-    }
-    if (region.job) ensureArea(region.job.areas.at(-1)!).catch(() => {}); // resume a cut-off download
     let dead = false, busy = false;
     const check = async () => {
       if (dead || busy || AppState.currentState !== 'active') return;
       busy = true;
       try {
+        if (!at || region.job) { // no region yet or a cut-off download: retry home / unfinished job until it lands
+          if (region.job) await ensureArea(region.job.areas.at(-1)!);
+          else await ensureArea(homeArea(at ?? (await locateOnce().catch(() => null)) ?? COVERAGE_CENTER));
+          return;
+        }
         const feed = await (await fetch(QUAKE_FEED)).json();
         const q = pickQuake(feed, at, Date.now(), region.quakes);
         if (!q) return;

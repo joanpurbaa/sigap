@@ -1,6 +1,6 @@
 // Point/announcement queries shared by screens: nearest-first sort, display strings.
 import { Category } from '@/constants/theme';
-import type { LngLat, Point } from '@/data/types';
+import type { LngLat, Package, Point } from '@/data/types';
 import { bearingDeg, directionName, distanceM, walkMinutes } from '@/features/geo';
 
 export type Near = Point & { dist: number; bearing: number };
@@ -32,3 +32,6 @@ export function ago(ts: number, now = Date.now()) {
   if (m < 24 * 60) return `${Math.floor(m / 60)} jam lalu`;
   return `${Math.floor(m / 1440)} hari lalu`;
 }
+
+/** Age of the official data itself: issuedAt, not when this phone received it. */
+export const issuedAgo = (pkg: Package) => ago(Date.parse(pkg.issuedAt));
