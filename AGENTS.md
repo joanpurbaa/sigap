@@ -8,6 +8,14 @@ Expo ships breaking changes every SDK release. APIs you remember are likely rena
 2. Fetch the matching versioned docs: `https://docs.expo.dev/versions/v<major>.0.0/`
 3. For anything else, fetch https://docs.expo.dev/llms.txt — an index of all Expo docs with corrections to common LLM misconceptions. Follow its links to the specific page you need; never answer from memory.
 
+## Codebase graph (graphify), use before reading files
+
+`graphify-out/` (gitignored) is a knowledge graph of this app. Run from this folder:
+
+- `graphify query "<question>"`, `graphify explain "<symbol>"`, `graphify affected "<symbol>"` (who breaks if it changes), `graphify path "<A>" "<B>"`. Do this before any grep, folder listing, or file read; then open only the lines it points to.
+- After changing code: `graphify update .` (AST only, no API cost). Missing folder: the same command builds it.
+- `graphify hook install` once per clone refreshes the graph on every commit.
+
 ## Commands
 
 Use `bunx` instead of `npx` if the project uses bun (`bun.lock` present).

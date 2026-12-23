@@ -44,3 +44,6 @@ example
 
 # dev signing key (never commit)
 /.keys
+
+# graphify knowledge graph (local, rebuild: graphify update .)
+/graphify-out/
